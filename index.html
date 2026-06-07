@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Літня маркетинг-школа Тимофія</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-auth="locked">
+    <section class="login-screen" id="loginScreen">
+      <div class="login-card">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">T</div>
+          <div>
+            <p class="eyebrow">Вхід до школи</p>
+            <h1>Курс Тимофія</h1>
+          </div>
+        </div>
+        <form id="loginForm" class="login-form">
+          <label>
+            Логін
+            <input id="loginName" autocomplete="username" type="text" placeholder="admin або tymofii" />
+          </label>
+          <label>
+            Пароль
+            <input id="loginPassword" autocomplete="current-password" type="password" placeholder="Пароль" />
+          </label>
+          <button class="primary-button" type="submit">Увійти</button>
+          <p class="login-error" id="loginError"></p>
+        </form>
+        <div class="login-access">
+          <div>
+            <strong>Адмін</strong>
+            <span>admin / admin2026</span>
+          </div>
+          <div>
+            <strong>Тимофій</strong>
+            <span>tymofii / summer2026</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">T</div>
+          <div>
+            <p class="eyebrow">Літня маркетинг-школа</p>
+            <h1>Курс Тимофія</h1>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="user-pill" id="userPill">Гість</span>
+          <button class="ghost-button admin-only" id="exportProgressButton" type="button">
+            <span class="button-icon" aria-hidden="true">⇩</span>
+            Звіт
+          </button>
+          <button class="ghost-button danger admin-only" id="resetButton" type="button">
+            <span class="button-icon" aria-hidden="true">↺</span>
+            Скинути
+          </button>
+          <button class="ghost-button" id="logoutButton" type="button">
+            <span class="button-icon" aria-hidden="true">⎋</span>
+            Вийти
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <aside class="sidebar">
+          <section class="score-panel">
+            <div class="score-ring" aria-label="Прогрес курсу">
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="score-copy">
+              <p>Балів</p>
+              <strong id="totalScore">0</strong>
+              <span id="completedCount">0 з 36 уроків</span>
+            </div>
+          </section>
+
+          <section class="mini-stats" aria-label="Статистика">
+            <div>
+              <span id="testCount">0</span>
+              <p>тестів</p>
+            </div>
+            <div>
+              <span id="taskCount">0</span>
+              <p>проєкт</p>
+            </div>
+            <div>
+              <span id="voiceCount">0</span>
+              <p>готово</p>
+            </div>
+          </section>
+
+          <section class="admin-only admin-note">
+            <p class="eyebrow">Адмінпанель</p>
+            <strong>Режим перегляду прогресу</strong>
+            <span>Тести проходить Тимофій. Адмін бачить статистику й може експортувати звіт.</span>
+          </section>
+
+          <nav class="tabs" aria-label="Розділи">
+            <button class="tab is-active" data-view="lessons" type="button">Уроки</button>
+            <button class="tab" data-view="project" type="button">Проєкт</button>
+            <button class="tab" data-view="results" type="button">Результати</button>
+          </nav>
+
+          <div class="module-filter" id="moduleFilter" aria-label="Модулі"></div>
+          <div class="lesson-list" id="lessonList" aria-label="Список уроків"></div>
+        </aside>
+
+        <section class="workspace" id="lessonsView">
+          <div class="lesson-hero">
+            <div class="hero-visual" aria-hidden="true">
+              <div class="poster-grid">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="poster-badge">36</div>
+            </div>
+            <div class="lesson-heading">
+              <p class="eyebrow" id="lessonModule">Модуль</p>
+              <h2 id="lessonTitle">Урок</h2>
+              <p id="lessonDescription">Опис уроку</p>
+              <div class="lesson-meta">
+                <span id="lessonStatus">Не почато</span>
+                <span id="lessonScore">0 балів</span>
+                <span id="lessonDate">Без дати</span>
+              </div>
+            </div>
+          </div>
+
+          <section class="video-panel">
+            <iframe
+              id="videoFrame"
+              title="Відео уроку"
+              src=""
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
+          </section>
+
+          <div class="lesson-actions">
+            <a class="primary-button" id="youtubeLink" href="#" target="_blank" rel="noreferrer">
+              <span class="button-icon" aria-hidden="true">▶</span>
+              YouTube
+            </a>
+            <a class="ghost-button" id="diiaLink" href="#" target="_blank" rel="noreferrer">
+              <span class="button-icon" aria-hidden="true">↗</span>
+              Дія.Освіта
+            </a>
+            <label class="check-button">
+              <input id="videoWatched" type="checkbox" />
+              <span>Відео переглянуто</span>
+            </label>
+          </div>
+
+          <section class="quiz-panel">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Тест А / Б / В</p>
+                <h3>10 питань</h3>
+              </div>
+              <div class="pill" id="quizScore">0 / 20</div>
+            </div>
+            <div id="quizList" class="quiz-list"></div>
+          </section>
+        </section>
+
+        <section class="workspace is-hidden" id="projectView" hidden>
+          <div class="section-head wide">
+            <div>
+              <p class="eyebrow">Фінальний результат</p>
+              <h2>Мій міні-бренд</h2>
+            </div>
+            <div class="pill" id="projectDone">0 / 11</div>
+          </div>
+          <div class="project-grid" id="projectFields"></div>
+          <div class="checklist" id="finalChecklist"></div>
+        </section>
+
+        <section class="workspace is-hidden" id="resultsView" hidden>
+          <div class="section-head wide">
+            <div>
+              <p class="eyebrow">Прогрес</p>
+              <h2>Результати навчання</h2>
+            </div>
+            <div class="pill" id="resultsSummary">0 з 36</div>
+          </div>
+          <div class="results-grid" id="resultsGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="exportDialog">
+      <form method="dialog">
+        <div class="section-head wide">
+          <div>
+            <p class="eyebrow">Звіт</p>
+            <h3>Прогрес Тимофія</h3>
+          </div>
+          <button class="icon-button" value="close" aria-label="Закрити" type="submit">×</button>
+        </div>
+        <textarea id="exportText" rows="15" readonly></textarea>
+      </form>
+    </dialog>
+
+    <script src="app.js?v=4"></script>
+  </body>
+</html>

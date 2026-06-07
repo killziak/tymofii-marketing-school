@@ -1,0 +1,17 @@
+{
+  "name": "tymofii-marketing-school",
+  "version": "1.0.0",
+  "description": "Mini learning system for Tymofii based on Diia.Education entrepreneurship course.",
+  "main": "app.js",
+  "scripts": {
+    "start": "python3 -m http.server 5173",
+    "check": "node --check app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright": "^1.60.0"
+  }
+}
