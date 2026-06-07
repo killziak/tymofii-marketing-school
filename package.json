@@ -4,7 +4,7 @@
   "description": "Mini learning system for Tymofii based on Diia.Education entrepreneurship course.",
   "main": "app.js",
   "scripts": {
-    "start": "python3 -m http.server 5173",
+    "start": "node server.js",
     "check": "node --check app.js"
   },
   "keywords": [],

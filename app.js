@@ -193,6 +193,7 @@ const finalChecklist = [
 
 const stateKey = "tymofii-marketing-school-state-v3";
 const sessionKey = "tymofii-marketing-school-session-v1";
+const apiStateUrl = "/api/state";
 const accounts = {
   admin: { password: "admin2026", role: "admin", label: "Адмін" },
   tymofii: { password: "summer2026", role: "student", label: "Тимофій" }
@@ -206,6 +207,7 @@ const views = {
 let state = loadState();
 let currentLessonId = state.currentLessonId || 1;
 let currentModule = "all";
+let syncTimer = null;
 
 const els = {
   progressPercent: document.querySelector("#progressPercent"),
@@ -255,6 +257,7 @@ function init() {
   applySession();
   switchView(viewFromHash(), { replaceHash: true });
   renderAll();
+  syncFromServer();
 }
 
 function buildLessons() {
@@ -414,6 +417,8 @@ function getSession() {
 
 function applySession() {
   const session = getSession();
+  clearInterval(syncTimer);
+  syncTimer = null;
 
   if (!session) {
     document.body.dataset.auth = "locked";
@@ -429,6 +434,10 @@ function applySession() {
   els.userPill.textContent = session.label;
   els.loginScreen.hidden = true;
   renderRoleState();
+  if (session.role === "admin") {
+    syncFromServer();
+    syncTimer = setInterval(syncFromServer, 5000);
+  }
 }
 
 function renderRoleState() {
@@ -734,14 +743,57 @@ function touchLessonDate(lessonId) {
 function loadState() {
   const fallback = { currentLessonId: 1, lessons: {}, project: {}, checklist: {} };
   try {
-    return { ...fallback, ...JSON.parse(localStorage.getItem(stateKey) || "{}") };
+    return normalizeState(JSON.parse(localStorage.getItem(stateKey) || "{}"));
   } catch {
     return fallback;
   }
 }
 
+function normalizeState(candidate) {
+  const fallback = { currentLessonId: 1, lessons: {}, project: {}, checklist: {} };
+  return {
+    ...fallback,
+    ...candidate,
+    lessons: candidate?.lessons || {},
+    project: candidate?.project || {},
+    checklist: candidate?.checklist || {}
+  };
+}
+
 function saveState() {
   localStorage.setItem(stateKey, JSON.stringify(state));
+  saveStateToServer();
+}
+
+async function syncFromServer() {
+  try {
+    const response = await fetch(apiStateUrl, { cache: "no-store" });
+    if (!response.ok) return;
+    const remoteState = await response.json();
+    if (!remoteState || !Object.keys(remoteState).length) {
+      await saveStateToServer();
+      return;
+    }
+    state = normalizeState(remoteState);
+    currentLessonId = state.currentLessonId || currentLessonId || 1;
+    localStorage.setItem(stateKey, JSON.stringify(state));
+    renderProject();
+    renderAll();
+  } catch {
+    // Static hosting fallback: localStorage keeps the site usable.
+  }
+}
+
+async function saveStateToServer() {
+  try {
+    await fetch(apiStateUrl, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state)
+    });
+  } catch {
+    // Static hosting fallback: localStorage keeps the site usable.
+  }
 }
 
 function letter(index) {
