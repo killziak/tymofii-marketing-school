@@ -382,6 +382,12 @@ function bindEvents() {
 
   els.exportProgressButton.addEventListener("click", showExport);
   els.resetButton.addEventListener("click", resetProgress);
+
+  els.resultsGrid.addEventListener("click", (event) => {
+    const resetLessonButton = event.target.closest("[data-reset-lesson]");
+    if (!resetLessonButton) return;
+    resetSelectedLesson();
+  });
 }
 
 function login() {
@@ -572,9 +578,14 @@ function renderLesson() {
 
 function renderQuiz(lesson, entry) {
   const answers = entry.answers || {};
+  const answeredCount = Object.keys(answers).length;
+  const allAnswered = answeredCount === lesson.quiz.length;
+  const quizChecked = Boolean(entry.quizChecked);
+  const isAdmin = getSession()?.role === "admin";
+
   els.quizList.innerHTML = lesson.quiz.map((question, questionIndex) => {
     const selected = answers[questionIndex];
-    const keyText = selected === undefined
+    const keyText = !quizChecked || selected === undefined
       ? ""
       : selected === question.correct
         ? `Правильно. Відповідь: ${letter(question.correct)}`
@@ -585,25 +596,44 @@ function renderQuiz(lesson, entry) {
         <div class="answers">
           ${question.options.map((option, optionIndex) => {
             const selectedClass = selected === optionIndex ? "is-selected" : "";
-            const correctClass = selected !== undefined && question.correct === optionIndex ? "is-correct" : "";
-            const disabled = getSession()?.role === "admin" ? "disabled" : "";
-            return `<button class="answer ${selectedClass} ${correctClass}" data-question="${questionIndex}" data-answer="${optionIndex}" type="button" ${disabled}><strong>${letter(optionIndex)}.</strong> ${option}</button>`;
+            const correctClass = quizChecked && selected !== undefined && question.correct === optionIndex ? "is-correct" : "";
+            const wrongClass = quizChecked && selected === optionIndex && question.correct !== optionIndex ? "is-wrong" : "";
+            const disabled = isAdmin ? "disabled" : "";
+            return `<button class="answer ${selectedClass} ${correctClass} ${wrongClass}" data-question="${questionIndex}" data-answer="${optionIndex}" type="button" ${disabled}><strong>${letter(optionIndex)}.</strong> ${option}</button>`;
           }).join("")}
         </div>
         <div class="answer-key">${keyText}</div>
       </div>
     `;
-  }).join("");
+  }).join("") + `
+    <div class="quiz-check">
+      <div>
+        <strong>${quizChecked ? "Тест перевірено" : `Відповіді: ${answeredCount} / ${lesson.quiz.length}`}</strong>
+        <span>${quizChecked ? "Можна змінити відповідь і перевірити ще раз." : "Обери відповідь у кожному питанні, тоді натисни перевірку."}</span>
+      </div>
+      <button class="secondary-button" id="checkQuizButton" type="button" ${!allAnswered || isAdmin ? "disabled" : ""}>Перевірити тест</button>
+    </div>
+  `;
 
   els.quizList.querySelectorAll(".answer").forEach((button) => {
     button.addEventListener("click", () => {
       const lessonEntry = lessonState(currentLessonId);
       lessonEntry.answers ||= {};
       lessonEntry.answers[button.dataset.question] = Number(button.dataset.answer);
+      lessonEntry.quizChecked = false;
       touchLessonDate(currentLessonId);
       saveState();
       renderAll();
     });
+  });
+
+  const checkButton = document.querySelector("#checkQuizButton");
+  checkButton?.addEventListener("click", () => {
+    const lessonEntry = lessonState(currentLessonId);
+    lessonEntry.quizChecked = true;
+    touchLessonDate(currentLessonId);
+    saveState();
+    renderAll();
   });
 }
 
@@ -679,6 +709,13 @@ function renderResults() {
           <strong>${averageQuiz} / 20</strong>
         </div>
       </div>
+      <div class="admin-reset-lesson">
+        <label for="resetLessonSelect">Скинути окремий урок</label>
+        <select id="resetLessonSelect">
+          ${lessons.map((lesson) => `<option value="${lesson.id}">Урок ${lesson.id}: ${lesson.title}</option>`).join("")}
+        </select>
+        <button class="ghost-button danger" data-reset-lesson type="button">Скинути вибраний урок</button>
+      </div>
     </div>
     <div class="result-card">
       <span>${completed}</span>
@@ -718,17 +755,19 @@ function scoreLesson(lessonId) {
   const videoScore = entry.videoWatched ? 10 : 0;
   const answerValues = Object.values(entry.answers || {});
   const correctAnswers = answerValues.filter((value, index) => lesson.quiz[index]?.correct === value).length;
-  const quizDone = answerValues.length === lesson.quiz.length;
-  const quizScore = Math.round((correctAnswers / lesson.quiz.length) * 20);
+  const allAnswered = answerValues.length === lesson.quiz.length;
+  const quizDone = Boolean(entry.quizChecked && allAnswered);
+  const quizScore = quizDone ? Math.round((correctAnswers / lesson.quiz.length) * 20) : 0;
   const total = videoScore + quizScore;
   const completed = Boolean(entry.videoWatched && quizDone);
 
   let status = "Не почато";
   if (completed) status = "Завершено";
   else if (quizDone) status = "Тест пройдено";
+  else if (allAnswered) status = "Готовий до перевірки";
   else if (entry.videoWatched || answerValues.length) status = "В процесі";
 
-  return { total, videoScore, quizScore, quizDone, completed, status };
+  return { total, videoScore, quizScore, quizDone, completed, status, allAnswered };
 }
 
 function lessonState(lessonId) {
@@ -835,5 +874,20 @@ function resetProgress() {
   currentLessonId = 1;
   saveState();
   renderProject();
+  renderAll();
+}
+
+function resetSelectedLesson() {
+  const select = document.querySelector("#resetLessonSelect");
+  const lessonId = Number(select?.value);
+  const lesson = lessons.find((item) => item.id === lessonId);
+  if (!lesson) return;
+
+  const ok = confirm(`Скинути прогрес тільки для уроку ${lesson.id}: ${lesson.title}?`);
+  if (!ok) return;
+
+  delete state.lessons[lessonId];
+  if (state.currentLessonId === lessonId) currentLessonId = lessonId;
+  saveState();
   renderAll();
 }

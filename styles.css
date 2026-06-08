@@ -631,7 +631,12 @@ body:not([data-active-view="lessons"]) .lesson-list {
   border-color: var(--green);
 }
 
-.answer.is-selected:not(.is-correct) {
+.answer.is-selected {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 2px rgba(67, 135, 199, 0.2);
+}
+
+.answer.is-wrong {
   background: #ffe7e2;
   border-color: var(--coral);
 }
@@ -640,6 +645,27 @@ body:not([data-active-view="lessons"]) .lesson-list {
   color: var(--muted);
   font-size: 14px;
   min-height: 20px;
+}
+
+.quiz-check {
+  align-items: center;
+  background: #fff6d9;
+  border: 1px solid #ead69a;
+  border-radius: 8px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 14px;
+}
+
+.quiz-check strong,
+.quiz-check span {
+  display: block;
+}
+
+.quiz-check span {
+  color: var(--muted);
+  margin-top: 4px;
 }
 
 .task-text {
@@ -779,6 +805,28 @@ audio {
   font-size: 20px;
 }
 
+.admin-reset-lesson {
+  align-items: end;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(260px, 1fr) auto;
+  margin-top: 12px;
+}
+
+.admin-reset-lesson label {
+  display: block;
+  font-weight: 900;
+  grid-column: 1 / -1;
+}
+
+.admin-reset-lesson select {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 48px;
+  padding: 10px 12px;
+}
+
 .result-card {
   background: #fff6d9;
   border: 1px solid #ead69a;
@@ -903,7 +951,8 @@ dialog::backdrop {
 
   .topbar,
   .top-actions,
-  .voice-controls {
+  .voice-controls,
+  .quiz-check {
     align-items: stretch;
     flex-direction: column;
   }
@@ -925,7 +974,8 @@ dialog::backdrop {
   }
 
   .login-access,
-  .admin-insights {
+  .admin-insights,
+  .admin-reset-lesson {
     grid-template-columns: 1fr;
   }
 }
